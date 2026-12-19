@@ -1,0 +1,55 @@
+pub component AppHeader:
+    header:
+        layout = "row"
+        align = "center"
+        justify = "between"
+        wrap = true
+        gap = 12
+        padding = 14, 20
+        border bottom = 1, "solid", "#e5e7eb"
+        box:
+            layout = "row"
+            align = "center"
+            gap = 12
+            link:
+                to = "/"
+                font weight = 700
+                font size = 18
+                decoration = "none"
+                content = "Salam Zod"
+            end
+            badge:
+                variant = "secondary"
+                content = "Schema Validator"
+            end
+        end
+        box:
+            layout = "row"
+            align = "center"
+            gap = 10
+            link:
+                to = "/"
+                decoration = "none"
+                content = "Playground"
+            end
+            link:
+                to = "/docs"
+                decoration = "none"
+                content = "API Docs"
+            end
+            button:
+                size = "xs"
+                variant = lang == "en" ? "default" : "outline"
+                click = (): SetLang("en") end
+                content = "EN"
+            end
+            button:
+                size = "xs"
+                variant = lang == "fa" ? "default" : "outline"
+                click = (): SetLang("fa") end
+                content = "FA"
+            end
+            theme toggle: end
+        end
+    end
+end

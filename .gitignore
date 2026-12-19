@@ -1,0 +1,9 @@
+build/
+index.html
+index.css
+index.js
+.htaccess
+*.o
+*.ll
+*.c
+.DS_Store

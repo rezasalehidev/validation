@@ -1,0 +1,89 @@
+import testing
+include "../stores/z.salam"
+
+func test_string_chain_immutability_and_trim():
+    base := z.String().Required()
+    email_schema := base.Trim().Email()
+
+    res_email := email_schema.SafeParse("  ali@salam.ir  ", "email", "en")
+    testing.AssertTrue(res_email.ok)
+    testing.AssertEqStr(res_email.value, "ali@salam.ir")
+
+    res_base := base.SafeParse("not-an-email", "note", "en")
+    testing.AssertTrue(res_base.ok)
+end
+
+func test_string_min_max_and_url():
+    s := z.String().Trim().Min(3).Max(10)
+    testing.AssertFalse(s.SafeParse("ab", "username", "en").ok)
+    testing.AssertFalse(s.SafeParse("abcdefghijk", "username", "en").ok)
+    testing.AssertTrue(s.SafeParse("  salam  ", "username", "en").ok)
+
+    u := z.String().Url()
+    testing.AssertTrue(u.SafeParse("https://salamlang.ir", "site", "en").ok)
+    testing.AssertFalse(u.SafeParse("ftp://example.com", "site", "en").ok)
+end
+
+func test_iran_mobile_and_persian_digits():
+    m := z.String().Required().IranMobile()
+    testing.AssertTrue(m.SafeParse("09123456789", "mobile", "en").ok)
+    testing.AssertTrue(m.SafeParse("۰۹۱۲۳۴۵۶۷۸۹", "mobile", "fa").ok)
+    testing.AssertFalse(m.SafeParse("08123456789", "mobile", "en").ok)
+    testing.AssertFalse(m.SafeParse("0912345", "mobile", "en").ok)
+end
+
+func test_national_code_checksum():
+    nc := z.String().Required().NationalCode()
+    testing.AssertTrue(nc.SafeParse("0013520849", "nc", "en").ok)
+    testing.AssertTrue(nc.SafeParse("۰۰۱۳۵۲۰۸۴۹", "nc", "fa").ok)
+    testing.AssertFalse(nc.SafeParse("0013520840", "nc", "en").ok)
+    testing.AssertFalse(nc.SafeParse("1111111111", "nc", "en").ok)
+    testing.AssertFalse(nc.SafeParse("12345", "nc", "en").ok)
+end
+
+func test_number_schema_bounds_and_persian_digits():
+    age := z.Number().Required().Positive().Min(18).Max(99)
+    testing.AssertTrue(age.SafeParse("26", "age", "en").ok)
+    testing.AssertTrue(age.SafeParse("۲۶", "age", "fa").ok)
+    testing.AssertFalse(age.SafeParse("17", "age", "en").ok)
+    testing.AssertFalse(age.SafeParse("105", "age", "en").ok)
+    testing.AssertFalse(age.SafeParse("abc", "age", "en").ok)
+    testing.AssertFalse(age.SafeParse("", "age", "en").ok)
+end
+
+func test_bilingual_custom_messages():
+    s := z.String().Min(4).Msg("Too short!", "خیلی کوتاه است!")
+    en_res := s.SafeParse("hi", "bio", "en")
+    fa_res := s.SafeParse("hi", "bio", "fa")
+    testing.AssertFalse(en_res.ok)
+    testing.AssertEqStr(en_res.issues[0].message, "Too short!")
+    testing.AssertEqStr(fa_res.issues[0].message, "خیلی کوتاه است!")
+end
+
+func test_signup_payload_collects_all_errors():
+    ok_rep := z.ValidateSignupPayload(
+        "Sara Mohammadi",
+        "sara@example.com",
+        "09123456789",
+        "0013520849",
+        "26",
+        "Salam2026",
+        "Salam2026",
+        "en"
+    )
+    testing.AssertTrue(ok_rep.ok)
+    testing.AssertEqInt(ok_rep.issues.Len(), 0)
+
+    bad_rep := z.ValidateSignupPayload(
+        "A",
+        "bad",
+        "123",
+        "1111111111",
+        "15",
+        "weak",
+        "other",
+        "fa"
+    )
+    testing.AssertFalse(bad_rep.ok)
+    testing.AssertTrue(bad_rep.issues.Len() >= 7)
+end

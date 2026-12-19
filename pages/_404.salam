@@ -1,0 +1,14 @@
+pub component Missing:
+    title = "Not Found"
+    box:
+        gap = 12
+        heading:
+            size = 1
+            content = "Page not found"
+        end
+        link:
+            to = "/"
+            content = "Back to Playground"
+        end
+    end
+end

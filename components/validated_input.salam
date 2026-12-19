@@ -1,0 +1,26 @@
+pub component ValidatedInput(
+    label_text: str = "",
+    field_key: str = "",
+    placeholder_text: str = "",
+    current_val: str = "",
+    kind: str = "text",
+    on_change: func (str) = (v: str): end
+):
+    field:
+        gap = 6
+        field label:
+            content = label_text
+        end
+        input:
+            type = kind
+            placeholder = placeholder_text
+            value = current_val
+            input = (v: str): on_change(v) end
+        end
+        if FieldErrorFor(field_key) != "":
+            field error:
+                content = FieldErrorFor(field_key)
+            end
+        end
+    end
+end

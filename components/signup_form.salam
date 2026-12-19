@@ -1,0 +1,97 @@
+pub component SignupForm:
+    card:
+        grow = 1
+        basis = 320
+        padding = 16, 0
+        gap = 14
+        card header:
+            padding = 0, 16
+            card title: content = "Mobile Signup Form" end
+            card description: content = "Powered by z.String() & z.Number() fluent schemas" end
+        end
+        card content:
+            padding = 0, 16
+            box:
+                gap = 12
+                box:
+                    layout = "row"
+                    wrap = true
+                    gap = 6
+                    button:
+                        size = "xs"
+                        variant = "outline"
+                        click = (): LoadPreset("valid") end
+                        content = "Valid Preset"
+                    end
+                    button:
+                        size = "xs"
+                        variant = "outline"
+                        click = (): LoadPreset("persian") end
+                        content = "Persian Digits Preset"
+                    end
+                    button:
+                        size = "xs"
+                        variant = "outline"
+                        click = (): LoadPreset("invalid") end
+                        content = "Invalid Preset"
+                    end
+                end
+                ValidatedInput:
+                    label_text = "Full Name"
+                    field_key = "fullName"
+                    placeholder_text = "Min 3 characters"
+                    current_val = form_name
+                    on_change = (v: str): form_name = v end
+                end
+                ValidatedInput:
+                    label_text = "Email"
+                    field_key = "email"
+                    placeholder_text = "user@domain.com"
+                    current_val = form_email
+                    on_change = (v: str): form_email = v end
+                end
+                ValidatedInput:
+                    label_text = "Iran Mobile (supports ۰-۹)"
+                    field_key = "mobile"
+                    placeholder_text = "09123456789"
+                    current_val = form_mobile
+                    on_change = (v: str): form_mobile = v end
+                end
+                ValidatedInput:
+                    label_text = "National Code (checksum verified)"
+                    field_key = "nationalCode"
+                    placeholder_text = "10 digits"
+                    current_val = form_national_code
+                    on_change = (v: str): form_national_code = v end
+                end
+                ValidatedInput:
+                    label_text = "Age (18-99)"
+                    field_key = "age"
+                    placeholder_text = "26"
+                    current_val = form_age
+                    on_change = (v: str): form_age = v end
+                end
+                ValidatedInput:
+                    label_text = "Password (8+ chars, Upper + Digit)"
+                    field_key = "password"
+                    kind = "password"
+                    placeholder_text = "Password"
+                    current_val = form_password
+                    on_change = (v: str): form_password = v end
+                end
+                ValidatedInput:
+                    label_text = "Confirm Password"
+                    field_key = "confirmPassword"
+                    kind = "password"
+                    placeholder_text = "Repeat password"
+                    current_val = form_confirm
+                    on_change = (v: str): form_confirm = v end
+                end
+                button:
+                    click = (): RunDemoValidation() end
+                    content = "Validate Payload"
+                end
+            end
+        end
+    end
+end

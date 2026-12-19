@@ -1,0 +1,69 @@
+pub component ValidationOutput:
+    card:
+        grow = 1
+        basis = 300
+        padding = 16, 0
+        gap = 14
+        card header:
+            padding = 0, 16
+            card title: content = "SafeParse Result" end
+            card action:
+                if has_validated == false:
+                    badge:
+                        variant = "outline"
+                        content = "Idle"
+                    end
+                else:
+                    if last_result.ok:
+                        badge:
+                            variant = "default"
+                            content = "VALID"
+                        end
+                    else:
+                        badge:
+                            variant = "destructive"
+                            content = last_result.issues.Len() + " issues"
+                        end
+                    end
+                end
+            end
+            card description: content = "Structured path, error code, and EN/FA message" end
+        end
+        card content:
+            padding = 0, 16
+            box:
+                gap = 10
+                if has_validated == false:
+                    paragraph:
+                        content = "Click 'Validate Payload' or choose a preset to run SafeParse()."
+                    end
+                else:
+                    if last_result.ok:
+                        alert:
+                            alert title: content = "All fields passed validation" end
+                            alert description: content = "Payload is safe to submit to API." end
+                        end
+                    else:
+                        each i, issue in last_result.issues:
+                            card:
+                                key = i
+                                padding = 10, 0
+                                gap = 4
+                                card header:
+                                    padding = 0, 12
+                                    card title:
+                                        font size = 14
+                                        content = issue.path + " [" + issue.code + "]"
+                                    end
+                                    card description:
+                                        content = issue.message
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+end

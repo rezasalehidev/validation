@@ -1,0 +1,25 @@
+pub component Home:
+    title = "Salam Zod Playground"
+    box:
+        gap = 20
+        box:
+            gap = 4
+            heading:
+                size = 1
+                font size = 24
+                content = "Salam Zod — Schema Validation"
+            end
+            paragraph:
+                content = "Zod-inspired fluent validation library with bilingual EN/FA errors & Persian digit normalization."
+            end
+        end
+        box:
+            layout = "row"
+            wrap = true
+            align = "start"
+            gap = 16
+            SignupForm: end
+            ValidationOutput: end
+        end
+    end
+end

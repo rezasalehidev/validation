@@ -1,0 +1,733 @@
+import mem
+import str
+
+pub mut lang := "en"
+pub mut form_name := "Sara Mohammadi"
+pub mut form_email := "sara@example.com"
+pub mut form_mobile := "09123456789"
+pub mut form_national_code := "0013520849"
+pub mut form_age := "26"
+pub mut form_password := "Salam2026"
+pub mut form_confirm := "Salam2026"
+pub mut last_result := FormReport {}
+pub mut has_validated := false
+
+pub struct ValidationIssue:
+    pub path: str = ""
+    pub code: str = ""
+    pub message: str = ""
+end
+
+pub struct ParseResult:
+    pub ok: bool = true
+    pub value: str = ""
+    pub issues: Vector<ValidationIssue> = Vector {} as Vector<ValidationIssue>
+end
+
+pub struct FormReport:
+    pub ok: bool = true
+    pub issues: Vector<ValidationIssue> = Vector {} as Vector<ValidationIssue>
+end
+
+pub struct StringSchema:
+    pub do_trim: bool = false
+    pub required: bool = false
+    pub has_min: bool = false
+    pub min_len: int = 0
+    pub has_max: bool = false
+    pub max_len: int = 0
+    pub check_email: bool = false
+    pub check_url: bool = false
+    pub check_iran_mobile: bool = false
+    pub check_national_code: bool = false
+    pub check_has_upper: bool = false
+    pub check_has_digit: bool = false
+    pub check_equals: bool = false
+    pub equals_target: str = ""
+    pub custom_en: str = ""
+    pub custom_fa: str = ""
+
+    pub func Trim(): StringSchema:
+        ret StringSchema {
+            do_trim = true
+            required = this.required
+            has_min = this.has_min
+            min_len = this.min_len
+            has_max = this.has_max
+            max_len = this.max_len
+            check_email = this.check_email
+            check_url = this.check_url
+            check_iran_mobile = this.check_iran_mobile
+            check_national_code = this.check_national_code
+            check_has_upper = this.check_has_upper
+            check_has_digit = this.check_has_digit
+            check_equals = this.check_equals
+            equals_target = this.equals_target
+            custom_en = this.custom_en
+            custom_fa = this.custom_fa
+        }
+    end
+
+    pub func Required(): StringSchema:
+        ret StringSchema {
+            do_trim = this.do_trim
+            required = true
+            has_min = this.has_min
+            min_len = this.min_len
+            has_max = this.has_max
+            max_len = this.max_len
+            check_email = this.check_email
+            check_url = this.check_url
+            check_iran_mobile = this.check_iran_mobile
+            check_national_code = this.check_national_code
+            check_has_upper = this.check_has_upper
+            check_has_digit = this.check_has_digit
+            check_equals = this.check_equals
+            equals_target = this.equals_target
+            custom_en = this.custom_en
+            custom_fa = this.custom_fa
+        }
+    end
+
+    pub func Min(n: int): StringSchema:
+        ret StringSchema {
+            do_trim = this.do_trim
+            required = this.required
+            has_min = true
+            min_len = n
+            has_max = this.has_max
+            max_len = this.max_len
+            check_email = this.check_email
+            check_url = this.check_url
+            check_iran_mobile = this.check_iran_mobile
+            check_national_code = this.check_national_code
+            check_has_upper = this.check_has_upper
+            check_has_digit = this.check_has_digit
+            check_equals = this.check_equals
+            equals_target = this.equals_target
+            custom_en = this.custom_en
+            custom_fa = this.custom_fa
+        }
+    end
+
+    pub func Max(n: int): StringSchema:
+        ret StringSchema {
+            do_trim = this.do_trim
+            required = this.required
+            has_min = this.has_min
+            min_len = this.min_len
+            has_max = true
+            max_len = n
+            check_email = this.check_email
+            check_url = this.check_url
+            check_iran_mobile = this.check_iran_mobile
+            check_national_code = this.check_national_code
+            check_has_upper = this.check_has_upper
+            check_has_digit = this.check_has_digit
+            check_equals = this.check_equals
+            equals_target = this.equals_target
+            custom_en = this.custom_en
+            custom_fa = this.custom_fa
+        }
+    end
+
+    pub func Email(): StringSchema:
+        ret StringSchema {
+            do_trim = this.do_trim
+            required = this.required
+            has_min = this.has_min
+            min_len = this.min_len
+            has_max = this.has_max
+            max_len = this.max_len
+            check_email = true
+            check_url = this.check_url
+            check_iran_mobile = this.check_iran_mobile
+            check_national_code = this.check_national_code
+            check_has_upper = this.check_has_upper
+            check_has_digit = this.check_has_digit
+            check_equals = this.check_equals
+            equals_target = this.equals_target
+            custom_en = this.custom_en
+            custom_fa = this.custom_fa
+        }
+    end
+
+    pub func Url(): StringSchema:
+        ret StringSchema {
+            do_trim = this.do_trim
+            required = this.required
+            has_min = this.has_min
+            min_len = this.min_len
+            has_max = this.has_max
+            max_len = this.max_len
+            check_email = this.check_email
+            check_url = true
+            check_iran_mobile = this.check_iran_mobile
+            check_national_code = this.check_national_code
+            check_has_upper = this.check_has_upper
+            check_has_digit = this.check_has_digit
+            check_equals = this.check_equals
+            equals_target = this.equals_target
+            custom_en = this.custom_en
+            custom_fa = this.custom_fa
+        }
+    end
+
+    pub func IranMobile(): StringSchema:
+        ret StringSchema {
+            do_trim = this.do_trim
+            required = this.required
+            has_min = this.has_min
+            min_len = this.min_len
+            has_max = this.has_max
+            max_len = this.max_len
+            check_email = this.check_email
+            check_url = this.check_url
+            check_iran_mobile = true
+            check_national_code = this.check_national_code
+            check_has_upper = this.check_has_upper
+            check_has_digit = this.check_has_digit
+            check_equals = this.check_equals
+            equals_target = this.equals_target
+            custom_en = this.custom_en
+            custom_fa = this.custom_fa
+        }
+    end
+
+    pub func NationalCode(): StringSchema:
+        ret StringSchema {
+            do_trim = this.do_trim
+            required = this.required
+            has_min = this.has_min
+            min_len = this.min_len
+            has_max = this.has_max
+            max_len = this.max_len
+            check_email = this.check_email
+            check_url = this.check_url
+            check_iran_mobile = this.check_iran_mobile
+            check_national_code = true
+            check_has_upper = this.check_has_upper
+            check_has_digit = this.check_has_digit
+            check_equals = this.check_equals
+            equals_target = this.equals_target
+            custom_en = this.custom_en
+            custom_fa = this.custom_fa
+        }
+    end
+
+    pub func HasUpper(): StringSchema:
+        ret StringSchema {
+            do_trim = this.do_trim
+            required = this.required
+            has_min = this.has_min
+            min_len = this.min_len
+            has_max = this.has_max
+            max_len = this.max_len
+            check_email = this.check_email
+            check_url = this.check_url
+            check_iran_mobile = this.check_iran_mobile
+            check_national_code = this.check_national_code
+            check_has_upper = true
+            check_has_digit = this.check_has_digit
+            check_equals = this.check_equals
+            equals_target = this.equals_target
+            custom_en = this.custom_en
+            custom_fa = this.custom_fa
+        }
+    end
+
+    pub func HasDigit(): StringSchema:
+        ret StringSchema {
+            do_trim = this.do_trim
+            required = this.required
+            has_min = this.has_min
+            min_len = this.min_len
+            has_max = this.has_max
+            max_len = this.max_len
+            check_email = this.check_email
+            check_url = this.check_url
+            check_iran_mobile = this.check_iran_mobile
+            check_national_code = this.check_national_code
+            check_has_upper = this.check_has_upper
+            check_has_digit = true
+            check_equals = this.check_equals
+            equals_target = this.equals_target
+            custom_en = this.custom_en
+            custom_fa = this.custom_fa
+        }
+    end
+
+    pub func Equals(target: str): StringSchema:
+        ret StringSchema {
+            do_trim = this.do_trim
+            required = this.required
+            has_min = this.has_min
+            min_len = this.min_len
+            has_max = this.has_max
+            max_len = this.max_len
+            check_email = this.check_email
+            check_url = this.check_url
+            check_iran_mobile = this.check_iran_mobile
+            check_national_code = this.check_national_code
+            check_has_upper = this.check_has_upper
+            check_has_digit = this.check_has_digit
+            check_equals = true
+            equals_target = target
+            custom_en = this.custom_en
+            custom_fa = this.custom_fa
+        }
+    end
+
+    pub func Msg(en_msg: str, fa_msg: str): StringSchema:
+        ret StringSchema {
+            do_trim = this.do_trim
+            required = this.required
+            has_min = this.has_min
+            min_len = this.min_len
+            has_max = this.has_max
+            max_len = this.max_len
+            check_email = this.check_email
+            check_url = this.check_url
+            check_iran_mobile = this.check_iran_mobile
+            check_national_code = this.check_national_code
+            check_has_upper = this.check_has_upper
+            check_has_digit = this.check_has_digit
+            check_equals = this.check_equals
+            equals_target = this.equals_target
+            custom_en = en_msg
+            custom_fa = fa_msg
+        }
+    end
+
+    pub func SafeParse(raw: str, path: str, locale: str): ParseResult:
+        mut issues := Vector {} as Vector<ValidationIssue>
+        mut val := str.Clone(raw)
+        if this.do_trim:
+            trimmed := str.Trim(val)
+            mem.Free(val as void*)
+            val = trimmed
+        end
+
+        if this.required and str.Len(val) == 0:
+            issues.Push(MakeIssue(path, "required", pick_msg(locale, this.custom_en, this.custom_fa, "Field is required", "این فیلد الزامی است")))
+            ret ParseResult { ok = false, value = val, issues = issues }
+        end
+
+        if this.has_min and str.GraphemeCount(val) < this.min_len:
+            issues.Push(MakeIssue(path, "too_small", pick_msg(locale, this.custom_en, this.custom_fa, "Must be at least " + this.min_len + " characters", "حداقل باید " + this.min_len + " کاراکتر باشد")))
+        end
+
+        if this.has_max and str.GraphemeCount(val) > this.max_len:
+            issues.Push(MakeIssue(path, "too_big", pick_msg(locale, this.custom_en, this.custom_fa, "Must be at most " + this.max_len + " characters", "حداکثر می‌تواند " + this.max_len + " کاراکتر باشد")))
+        end
+
+        if this.check_email and is_valid_email(val) == false:
+            issues.Push(MakeIssue(path, "invalid_email", pick_msg(locale, this.custom_en, this.custom_fa, "Invalid email address", "فرمت ایمیل معتبر نیست")))
+        end
+
+        if this.check_url and is_valid_url(val) == false:
+            issues.Push(MakeIssue(path, "invalid_url", pick_msg(locale, this.custom_en, this.custom_fa, "URL must start with http:// or https://", "آدرس باید با http:// یا https:// شروع شود")))
+        end
+
+        if this.check_iran_mobile and is_valid_iran_mobile(val) == false:
+            issues.Push(MakeIssue(path, "invalid_mobile", pick_msg(locale, this.custom_en, this.custom_fa, "Expected 11-digit mobile starting with 09", "شماره موبایل باید ۱۱ رقم و با 09 شروع شود")))
+        end
+
+        if this.check_national_code and is_valid_national_code(val) == false:
+            issues.Push(MakeIssue(path, "invalid_national_code", pick_msg(locale, this.custom_en, this.custom_fa, "Invalid 10-digit national code", "کد ملی ۱۰ رقمی معتبر نیست")))
+        end
+
+        if this.check_has_upper and has_ascii_upper(val) == false:
+            issues.Push(MakeIssue(path, "missing_uppercase", pick_msg(locale, this.custom_en, this.custom_fa, "Must contain an uppercase letter", "باید حداقل یک حرف بزرگ انگلیسی داشته باشد")))
+        end
+
+        if this.check_has_digit and has_any_digit(val) == false:
+            issues.Push(MakeIssue(path, "missing_digit", pick_msg(locale, this.custom_en, this.custom_fa, "Must contain at least one digit", "باید حداقل یک رقم داشته باشد")))
+        end
+
+        if this.check_equals and val != this.equals_target:
+            issues.Push(MakeIssue(path, "mismatch", pick_msg(locale, this.custom_en, this.custom_fa, "Values do not match", "مقادیر با هم مطابقت ندارند")))
+        end
+
+        ret ParseResult { ok = issues.Len() == 0, value = val, issues = issues }
+    end
+end
+
+pub struct NumberSchema:
+    pub required: bool = false
+    pub has_min: bool = false
+    pub min_val: i64 = 0
+    pub has_max: bool = false
+    pub max_val: i64 = 0
+    pub must_positive: bool = false
+    pub custom_en: str = ""
+    pub custom_fa: str = ""
+
+    pub func Required(): NumberSchema:
+        ret NumberSchema {
+            required = true
+            has_min = this.has_min
+            min_val = this.min_val
+            has_max = this.has_max
+            max_val = this.max_val
+            must_positive = this.must_positive
+            custom_en = this.custom_en
+            custom_fa = this.custom_fa
+        }
+    end
+
+    pub func Min(n: i64): NumberSchema:
+        ret NumberSchema {
+            required = this.required
+            has_min = true
+            min_val = n
+            has_max = this.has_max
+            max_val = this.max_val
+            must_positive = this.must_positive
+            custom_en = this.custom_en
+            custom_fa = this.custom_fa
+        }
+    end
+
+    pub func Max(n: i64): NumberSchema:
+        ret NumberSchema {
+            required = this.required
+            has_min = this.has_min
+            min_val = this.min_val
+            has_max = true
+            max_val = n
+            must_positive = this.must_positive
+            custom_en = this.custom_en
+            custom_fa = this.custom_fa
+        }
+    end
+
+    pub func Positive(): NumberSchema:
+        ret NumberSchema {
+            required = this.required
+            has_min = this.has_min
+            min_val = this.min_val
+            has_max = this.has_max
+            max_val = this.max_val
+            must_positive = true
+            custom_en = this.custom_en
+            custom_fa = this.custom_fa
+        }
+    end
+
+    pub func Msg(en_msg: str, fa_msg: str): NumberSchema:
+        ret NumberSchema {
+            required = this.required
+            has_min = this.has_min
+            min_val = this.min_val
+            has_max = this.has_max
+            max_val = this.max_val
+            must_positive = this.must_positive
+            custom_en = en_msg
+            custom_fa = fa_msg
+        }
+    end
+
+    pub func SafeParse(raw: str, path: str, locale: str): ParseResult:
+        mut issues := Vector {} as Vector<ValidationIssue>
+        trimmed := str.Trim(raw)
+        normalized := str.ToEnglishDigits(trimmed)
+        mem.Free(trimmed as void*)
+
+        if str.Len(normalized) == 0:
+            if this.required:
+                issues.Push(MakeIssue(path, "required", pick_msg(locale, this.custom_en, this.custom_fa, "Number is required", "وارد کردن عدد الزامی است")))
+            end
+            ret ParseResult { ok = issues.Len() == 0, value = normalized, issues = issues }
+        end
+
+        mut parsed_ok := false
+        num := str.ToInt64(normalized, parsed_ok)
+        if parsed_ok == false:
+            issues.Push(MakeIssue(path, "invalid_number", pick_msg(locale, this.custom_en, this.custom_fa, "Expected a valid integer", "مقدار باید یک عدد صحیح معتبر باشد")))
+            ret ParseResult { ok = false, value = normalized, issues = issues }
+        end
+
+        if this.must_positive and num <= 0:
+            issues.Push(MakeIssue(path, "not_positive", pick_msg(locale, this.custom_en, this.custom_fa, "Number must be positive", "عدد باید بزرگ‌تر از صفر باشد")))
+        end
+
+        if this.has_min and num < this.min_val:
+            issues.Push(MakeIssue(path, "too_small", pick_msg(locale, this.custom_en, this.custom_fa, "Must be >= " + this.min_val, "عدد باید حداقل " + this.min_val + " باشد")))
+        end
+
+        if this.has_max and num > this.max_val:
+            issues.Push(MakeIssue(path, "too_big", pick_msg(locale, this.custom_en, this.custom_fa, "Must be <= " + this.max_val, "عدد باید حداکثر " + this.max_val + " باشد")))
+        end
+
+        ret ParseResult { ok = issues.Len() == 0, value = normalized, issues = issues }
+    end
+end
+
+func pick_msg(locale: str, custom_en: str, custom_fa: str, def_en: str, def_fa: str): str:
+    if locale == "fa":
+        if str.Len(custom_fa) > 0:
+            ret custom_fa
+        end
+        ret def_fa
+    end
+    if str.Len(custom_en) > 0:
+        ret custom_en
+    end
+    ret def_en
+end
+
+func is_valid_email(s: str): bool:
+    n := str.Len(s)
+    if n < 5 or str.Contains(s, " "):
+        ret false
+    end
+    at_idx := str.IndexOf(s, "@")
+    if at_idx <= 0 or at_idx >= n - 1:
+        ret false
+    end
+    rest := str.SubstrIn(s, at_idx + 1, n - at_idx - 1)
+    dot_idx := str.IndexOf(rest, ".")
+    ok := dot_idx > 0 and dot_idx < str.Len(rest) - 1 and str.Contains(rest, "@") == false
+    mem.Free(rest as void*)
+    ret ok
+end
+
+func is_valid_url(s: str): bool:
+    if str.Contains(s, " "):
+        ret false
+    end
+    ret (str.StartsWith(s, "https://") and str.Len(s) > 10) or (str.StartsWith(s, "http://") and str.Len(s) > 9)
+end
+
+func is_ascii_digit(ch: str): bool:
+    ret ch == "0" or ch == "1" or ch == "2" or ch == "3" or ch == "4" or ch == "5" or ch == "6" or ch == "7" or ch == "8" or ch == "9"
+end
+
+func digit_val(ch: str): int:
+    if ch == "1": ret 1 end
+    if ch == "2": ret 2 end
+    if ch == "3": ret 3 end
+    if ch == "4": ret 4 end
+    if ch == "5": ret 5 end
+    if ch == "6": ret 6 end
+    if ch == "7": ret 7 end
+    if ch == "8": ret 8 end
+    if ch == "9": ret 9 end
+    ret 0
+end
+
+func is_all_digits(s: str): bool:
+    n := str.Len(s)
+    if n == 0:
+        ret false
+    end
+    mut i := 0
+    until i < n:
+        ch := str.SubstrIn(s, i, 1)
+        ok := is_ascii_digit(ch)
+        mem.Free(ch as void*)
+        if ok == false:
+            ret false
+        end
+        i++
+    end
+    ret true
+end
+
+func is_valid_iran_mobile(s: str): bool:
+    norm := str.ToEnglishDigits(s)
+    ok := str.Len(norm) == 11 and str.StartsWith(norm, "09") and is_all_digits(norm)
+    mem.Free(norm as void*)
+    ret ok
+end
+
+func is_valid_national_code(s: str): bool:
+    norm := str.ToEnglishDigits(s)
+    if str.Len(norm) != 10 or is_all_digits(norm) == false:
+        mem.Free(norm as void*)
+        ret false
+    end
+
+    first := str.SubstrIn(norm, 0, 1)
+    mut all_same := true
+    mut sum := 0
+    mut i := 0
+    until i < 9:
+        ch := str.SubstrIn(norm, i, 1)
+        if ch != first:
+            all_same = false
+        end
+        sum += digit_val(ch) * (10 - i)
+        mem.Free(ch as void*)
+        i++
+    end
+    last_ch := str.SubstrIn(norm, 9, 1)
+    if last_ch != first:
+        all_same = false
+    end
+    check := digit_val(last_ch)
+    mem.Free(first as void*)
+    mem.Free(last_ch as void*)
+    mem.Free(norm as void*)
+
+    if all_same:
+        ret false
+    end
+    rem := sum % 11
+    if rem < 2:
+        ret check == rem
+    end
+    ret check == 11 - rem
+end
+
+func has_ascii_upper(s: str): bool:
+    mut i := 0
+    n := str.Len(s)
+    until i < n:
+        ch := str.SubstrIn(s, i, 1)
+        is_up := str.Contains("ABCDEFGHIJKLMNOPQRSTUVWXYZ", ch)
+        mem.Free(ch as void*)
+        if is_up:
+            ret true
+        end
+        i++
+    end
+    ret false
+end
+
+func has_any_digit(s: str): bool:
+    norm := str.ToEnglishDigits(s)
+    n := str.Len(norm)
+    mut i := 0
+    until i < n:
+        ch := str.SubstrIn(norm, i, 1)
+        ok := is_ascii_digit(ch)
+        mem.Free(ch as void*)
+        if ok:
+            mem.Free(norm as void*)
+            ret true
+        end
+        i++
+    end
+    mem.Free(norm as void*)
+    ret false
+end
+
+func append_issues(dst &: Vector<ValidationIssue>, src: Vector<ValidationIssue>):
+    each _, item in src:
+        dst.Push(item)
+    end
+end
+
+pub func String(): StringSchema:
+    ret StringSchema {}
+end
+
+pub func Number(): NumberSchema:
+    ret NumberSchema {}
+end
+
+pub func MakeIssue(path: str, code: str, message: str): ValidationIssue:
+    ret ValidationIssue { path = path, code = code, message = message }
+end
+
+pub func ValidateSignupPayload(
+    name: str,
+    email: str,
+    mobile: str,
+    national_code: str,
+    age: str,
+    password: str,
+    confirm_password: str,
+    locale: str
+): FormReport:
+    mut all := Vector {} as Vector<ValidationIssue>
+
+    r_name := String().Trim().Required().Min(3).Max(40).SafeParse(name, "fullName", locale)
+    append_issues(all, r_name.issues)
+
+    r_email := String().Trim().Required().Email().SafeParse(email, "email", locale)
+    append_issues(all, r_email.issues)
+
+    r_mobile := String().Trim().Required().IranMobile().SafeParse(mobile, "mobile", locale)
+    append_issues(all, r_mobile.issues)
+
+    r_nc := String().Trim().Required().NationalCode().SafeParse(national_code, "nationalCode", locale)
+    append_issues(all, r_nc.issues)
+
+    r_age := Number().Required().Min(18).Max(99).SafeParse(age, "age", locale)
+    append_issues(all, r_age.issues)
+
+    r_pw := String().Required().Min(8).HasUpper().HasDigit().SafeParse(password, "password", locale)
+    append_issues(all, r_pw.issues)
+
+    r_cpw := String().Required().Equals(password).SafeParse(confirm_password, "confirmPassword", locale)
+    append_issues(all, r_cpw.issues)
+
+    ret FormReport { ok = all.Len() == 0, issues = all }
+end
+
+pub func RunDemoValidation():
+    last_result = ValidateSignupPayload(
+        form_name,
+        form_email,
+        form_mobile,
+        form_national_code,
+        form_age,
+        form_password,
+        form_confirm,
+        lang
+    )
+    has_validated = true
+end
+
+pub func SetLang(next: str):
+    lang = next
+    if has_validated:
+        RunDemoValidation()
+    end
+end
+
+pub func LoadPreset(mode: str):
+    if mode == "valid":
+        form_name = "Sara Mohammadi"
+        form_email = "sara@example.com"
+        form_mobile = "09123456789"
+        form_national_code = "0013520849"
+        form_age = "26"
+        form_password = "Salam2026"
+        form_confirm = "Salam2026"
+    end
+    if mode == "persian":
+        form_name = "سارا محمدی"
+        form_email = "sara@salam.ir"
+        form_mobile = "۰۹۱۲۳۴۵۶۷۸۹"
+        form_national_code = "۰۰۱۳۵۲۰۸۴۹"
+        form_age = "۲۷"
+        form_password = "Salam2026"
+        form_confirm = "Salam2026"
+    end
+    if mode == "invalid":
+        form_name = "A"
+        form_email = "bad-email"
+        form_mobile = "0812345"
+        form_national_code = "1111111111"
+        form_age = "15"
+        form_password = "weak"
+        form_confirm = "different"
+    end
+    RunDemoValidation()
+end
+
+pub func FieldErrorFor(path: str): str:
+    if has_validated == false:
+        ret ""
+    end
+    each _, issue in last_result.issues:
+        if issue.path == path:
+            ret issue.message
+        end
+    end
+    ret ""
+end

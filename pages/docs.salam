@@ -1,0 +1,35 @@
+pub component Docs:
+    title = "API Docs — Salam Zod"
+    box:
+        gap = 16
+        heading:
+            size = 1
+            font size = 24
+            content = "Schema API Reference"
+        end
+        card:
+            padding = 16, 0
+            gap = 10
+            card header:
+                padding = 0, 16
+                card title: content = "StringSchema & NumberSchema" end
+                card description: content = "Immutable fluent builders returning ParseResult" end
+            end
+            card content:
+                padding = 0, 16
+                box:
+                    gap = 8
+                    paragraph: content = "String().Trim().Required().Min(3).Max(40).SafeParse(v, \"name\", \"en\")" end
+                    paragraph: content = "String().Required().Email().SafeParse(v, \"email\", \"fa\")" end
+                    paragraph: content = "String().Required().IranMobile().SafeParse(\"۰۹۱۲۳۴۵۶۷۸۹\", \"mobile\", \"fa\")" end
+                    paragraph: content = "String().Required().NationalCode().SafeParse(v, \"nationalCode\", \"en\")" end
+                    paragraph: content = "Number().Required().Min(18).Max(99).SafeParse(v, \"age\", \"en\")" end
+                end
+            end
+        end
+        link:
+            to = "/"
+            content = "<- Back to Playground"
+        end
+    end
+end

@@ -1,0 +1,13 @@
+page:
+    title = "Salam Zod"
+    box:
+        min height = 100vh
+        AppHeader: end
+        main:
+            max width = 1080
+            margin = 0, "auto"
+            padding = 24, 16
+            Outlet: end
+        end
+    end
+end
